@@ -34,6 +34,7 @@ public final class ApplicationContext {
     private final PaymentService paymentService;
     private final NotificationService notificationService;
     private final CompanyEvaluationService companyEvaluationService;
+    private final boolean databaseBacked;
 
     /**
      * Verifies the configured MySQL connection and initializes application
@@ -43,13 +44,49 @@ public final class ApplicationContext {
      *                               established or validated
      */
     public ApplicationContext() {
-        verifyDatabaseConnection();
+        this(
+                true,
+                new StudentRepositoryJDBC(),
+                new DepartmentRepositoryJDBC(),
+                new UserRepositoryJDBC(),
+                new CompanyRepositoryJDBC(),
+                new CompanySupervisorRepositoryJDBC(),
+                new MentorRepositoryJDBC(),
+                new ApplicationRepositoryJDBC(),
+                new PlacementRepositoryJDBC(),
+                new WorkPlanRepositoryJDBC(),
+                new AttendanceRepositoryJDBC(),
+                new FeedbackRepositoryJDBC(),
+                new ResultRepositoryJDBC(),
+                new PaymentRepositoryJDBC(),
+                new NotificationRepositoryJDBC(),
+                new CompanyEvaluationRepositoryJDBC()
+        );
+    }
 
-        StudentRepository studentRepository =
-                new StudentRepositoryJDBC();
-        DepartmentRepository departmentRepository =
-                new DepartmentRepositoryJDBC();
-        userRepository = new UserRepositoryJDBC();
+    private ApplicationContext(
+            boolean databaseBacked,
+            StudentRepository studentRepository,
+            DepartmentRepository departmentRepository,
+            UserRepository userRepository,
+            CompanyRepository companyRepository,
+            CompanySupervisorRepository companySupervisorRepository,
+            MentorRepository mentorRepository,
+            ApplicationRepository applicationRepository,
+            PlacementRepository placementRepository,
+            WorkPlanRepository workPlanRepository,
+            AttendanceRepository attendanceRepository,
+            FeedbackRepository feedbackRepository,
+            ResultRepository resultRepository,
+            PaymentRepository paymentRepository,
+            NotificationRepository notificationRepository,
+            CompanyEvaluationRepository companyEvaluationRepository
+    ) {
+        if (databaseBacked) {
+            verifyDatabaseConnection();
+        }
+        this.databaseBacked = databaseBacked;
+        this.userRepository = userRepository;
 
         passwordHasher = new PasswordHasher();
         sessionManager = new InMemorySessionManager();
@@ -59,31 +96,6 @@ public final class ApplicationContext {
                 sessionManager, PermissionPolicy.denyAll());
         accountService = new AccountService(
                 userRepository, passwordHasher, sessionManager);
-
-        CompanyRepository companyRepository =
-                new CompanyRepositoryJDBC();
-        CompanySupervisorRepository companySupervisorRepository =
-                new CompanySupervisorRepositoryJDBC();
-        MentorRepository mentorRepository =
-                new MentorRepositoryJDBC();
-        ApplicationRepository applicationRepository =
-                new ApplicationRepositoryJDBC();
-        PlacementRepository placementRepository =
-                new PlacementRepositoryJDBC();
-        WorkPlanRepository workPlanRepository =
-                new WorkPlanRepositoryJDBC();
-        AttendanceRepository attendanceRepository =
-                new AttendanceRepositoryJDBC();
-        FeedbackRepository feedbackRepository =
-                new FeedbackRepositoryJDBC();
-        ResultRepository resultRepository =
-                new ResultRepositoryJDBC();
-        PaymentRepository paymentRepository =
-                new PaymentRepositoryJDBC();
-        NotificationRepository notificationRepository =
-                new NotificationRepositoryJDBC();
-        CompanyEvaluationRepository companyEvaluationRepository =
-                new CompanyEvaluationRepositoryJDBC();
 
         studentService = new StudentService(studentRepository);
         departmentService = new DepartmentService(departmentRepository);
@@ -101,6 +113,43 @@ public final class ApplicationContext {
         notificationService = new NotificationService(notificationRepository);
         companyEvaluationService =
                 new CompanyEvaluationService(companyEvaluationRepository);
+    }
+
+    /**
+     * Creates an in-memory application context backed by non-persistent
+     * repository implementations for local development or demo mode when MySQL
+     * is unavailable.
+     *
+     * @return in-memory application context
+     */
+    public static ApplicationContext inMemory() {
+        return new ApplicationContext(
+                false,
+                new StudentRepositoryImpl(),
+                new DepartmentRepositoryImpl(),
+                new UserRepositoryImpl(),
+                new CompanyRepositoryImpl(),
+                new CompanySupervisorRepositoryImpl(),
+                new MentorRepositoryImpl(),
+                new ApplicationRepositoryImpl(),
+                new PlacementRepositoryImpl(),
+                new WorkPlanRepositoryImpl(),
+                new AttendanceRepositoryImpl(),
+                new FeedbackRepositoryImpl(),
+                new ResultRepositoryImpl(),
+                new PaymentRepositoryImpl(),
+                new NotificationRepositoryImpl(),
+                new CompanyEvaluationRepositoryImpl()
+        );
+    }
+
+    /**
+     * Returns whether this context is backed by a verified MySQL connection.
+     *
+     * @return {@code true} if MySQL-backed, {@code false} if in-memory
+     */
+    public boolean isDatabaseBacked() {
+        return databaseBacked;
     }
 
     /**
