@@ -4,26 +4,35 @@ interface StatusBadgeProps {
 
 export function StatusBadge({ status }: StatusBadgeProps) {
   const normalized = (status || '').toUpperCase();
-  let variant = 'badge';
+  let tone = 'is-neutral';
 
   if (
-    ['APPROVED', 'PRESENT', 'READ', 'PAID', 'COMPLETED', 'ACTIVE'].includes(
-      normalized
+    ['APPROVED', 'PRESENT', 'READ', 'PAID', 'COMPLETED', 'ACTIVE', 'VERIFIED', 'GOOD_STANDING'].includes(
+      normalized,
     )
   ) {
-    variant = 'badge badge-success';
+    tone = 'is-success';
   } else if (
-    ['PENDING', 'SUBMITTED', 'LATE', 'UNREAD', 'REVISION_REQUIRED'].includes(
-      normalized
+    ['PENDING', 'PENDING_PLACEMENT', 'SUBMITTED', 'LATE', 'UNREAD', 'REVISION_REQUIRED', 'AT_RISK'].includes(
+      normalized,
     )
   ) {
-    variant = 'badge badge-warning';
-  } else if (['REJECTED', 'ABSENT', 'FAILED'].includes(normalized)) {
-    variant = 'badge badge-danger';
+    tone = 'is-warning';
+  } else if (['REJECTED', 'ABSENT', 'FAILED', 'FAILED_ABSENCE', 'FAILED_ABSENCE_RULE', 'TERMINATED'].includes(normalized)) {
+    tone = 'is-danger';
   } else if (['EXCUSED'].includes(normalized)) {
-    variant = 'badge badge-accent';
+    tone = 'is-accent';
   }
 
-  return <span className={variant}>{normalized.replace('_', ' ')}</span>;
-}
+  const label = normalized
+    .replace('FAILED_ABSENCE_RULE', 'Failed (5 Abs)')
+    .replace('FAILED_ABSENCE', 'Failed (5 Abs)')
+    .replace('PENDING_PLACEMENT', 'Unplaced')
+    .replace('GOOD_STANDING', 'Good Standing')
+    .toLowerCase()
+    .split('_')
+    .map((word) => (word ? word[0].toUpperCase() + word.slice(1) : ''))
+    .join(' ');
 
+  return <span className={`status-label ${tone}`}>{label}</span>;
+}

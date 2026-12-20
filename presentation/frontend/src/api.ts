@@ -1,4 +1,5 @@
 import type {
+  ActivityLog,
   Application,
   Attendance,
   AuthenticatedUser,
@@ -9,6 +10,7 @@ import type {
   DashboardStats,
   DemoAccount,
   Department,
+  EvaluationCriteria,
   Feedback,
   HealthStatus,
   Mentor,
@@ -16,6 +18,7 @@ import type {
   Payment,
   Placement,
   Result,
+  SimpleUser,
   Student,
   WorkPlan,
 } from './types';
@@ -61,7 +64,6 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const api = {
   health: () => request<HealthStatus>('/api/health'),
-
   demoAccounts: () => request<DemoAccount[]>('/api/auth/demo-accounts'),
 
   login: (email: string, password: string) =>
@@ -69,10 +71,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     }),
-
-  logout: () =>
-    request<{ loggedOut: boolean }>('/api/auth/logout', { method: 'POST' }),
-
+  logout: () => request<{ loggedOut: boolean }>('/api/auth/logout', { method: 'POST' }),
   me: () => request<AuthenticationSession>('/api/auth/me'),
 
   updateProfile: (name: string, email: string) =>
@@ -80,7 +79,6 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify({ name, email }),
     }),
-
   changePassword: (currentPassword: string, newPassword: string) =>
     request<{ changed: boolean }>('/api/account/password', {
       method: 'POST',
@@ -94,9 +92,9 @@ export const api = {
     request<Application[]>(
       status && status !== 'ALL'
         ? `/api/applications?status=${encodeURIComponent(status)}`
-        : '/api/applications'
+        : '/api/applications',
     ),
-  createApplication: (payload: Omit<Application, 'id'>) =>
+  createApplication: (payload: { companyId: number; studentId?: number; motivation?: string }) =>
     request<Application>('/api/applications', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -111,7 +109,13 @@ export const api = {
 
   // Placements
   listPlacements: () => request<Placement[]>('/api/placements'),
-  createPlacement: (payload: Omit<Placement, 'id'>) =>
+  createPlacement: (payload: {
+    studentId: number;
+    companyId: number;
+    mentorId?: number | null;
+    supervisorId?: number | null;
+    startDate?: string;
+  }) =>
     request<Placement>('/api/placements', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -121,24 +125,33 @@ export const api = {
 
   // Work Plans & Feedback
   listWorkPlans: () => request<WorkPlan[]>('/api/work-plans'),
-  createWorkPlan: (payload: Omit<WorkPlan, 'id'>) =>
+  createWorkPlan: (payload: {
+    week: number;
+    title: string;
+    file: string;
+    summary: string;
+    studentId?: number;
+  }) =>
     request<WorkPlan>('/api/work-plans', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  updateWorkPlanStatus: (id: number, status: string) =>
+  reviewWorkPlan: (id: number, status: string, comment?: string) =>
     request<WorkPlan>(`/api/work-plans/${id}`, {
       method: 'PUT',
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({ status, comment }),
+    }),
+  resubmitWorkPlan: (id: number, payload: { title?: string; file?: string; summary?: string }) =>
+    request<WorkPlan>(`/api/work-plans/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
     }),
   deleteWorkPlan: (id: number) =>
     request<{ deleted: boolean }>(`/api/work-plans/${id}`, { method: 'DELETE' }),
 
   listFeedback: (planId?: number) =>
-    request<Feedback[]>(
-      planId !== undefined ? `/api/feedback?planId=${planId}` : '/api/feedback'
-    ),
-  createFeedback: (payload: Omit<Feedback, 'id'>) =>
+    request<Feedback[]>(planId !== undefined ? `/api/feedback?planId=${planId}` : '/api/feedback'),
+  createFeedback: (payload: { planId: number; comments: string }) =>
     request<Feedback>('/api/feedback', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -151,24 +164,30 @@ export const api = {
     request<Attendance[]>(
       status && status !== 'ALL'
         ? `/api/attendance?status=${encodeURIComponent(status)}`
-        : '/api/attendance'
+        : '/api/attendance',
     ),
-  createAttendance: (payload: Omit<Attendance, 'id'>) =>
+  createAttendance: (payload: { studentId: number; date: string; status: string; note?: string }) =>
     request<Attendance>('/api/attendance', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
-  updateAttendanceStatus: (id: number, status: string) =>
+  updateAttendanceStatus: (id: number, status: string, note?: string) =>
     request<Attendance>(`/api/attendance/${id}`, {
       method: 'PUT',
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({ status, note }),
     }),
   deleteAttendance: (id: number) =>
     request<{ deleted: boolean }>(`/api/attendance/${id}`, { method: 'DELETE' }),
 
-  // Evaluations & Results
+  // Structured Company Evaluations & Results
   listEvaluations: () => request<CompanyEvaluation[]>('/api/evaluations'),
-  createEvaluation: (payload: Omit<CompanyEvaluation, 'id'>) =>
+  createEvaluation: (payload: {
+    studentId: number;
+    criteria: EvaluationCriteria;
+    strengths: string;
+    improvements: string;
+    feedback?: string;
+  }) =>
     request<CompanyEvaluation>('/api/evaluations', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -177,7 +196,7 @@ export const api = {
     request<{ deleted: boolean }>(`/api/evaluations/${id}`, { method: 'DELETE' }),
 
   listResults: () => request<Result[]>('/api/results'),
-  createResult: (payload: Omit<Result, 'id'>) =>
+  createResult: (payload: { studentId: number; score: number; grade?: string; resultDetails?: string }) =>
     request<Result>('/api/results', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -188,7 +207,7 @@ export const api = {
   // Notifications
   listNotifications: (scope: 'mine' | 'all') =>
     request<Notification[]>(`/api/notifications?scope=${scope}`),
-  createNotification: (payload: { userId: number | null; message: string; status: string }) =>
+  createNotification: (payload: { userId: number; message: string }) =>
     request<Notification>('/api/notifications', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -198,12 +217,21 @@ export const api = {
       method: 'PUT',
       body: JSON.stringify({ status }),
     }),
+  markAllNotificationsRead: () =>
+    request<{ updated: number }>('/api/notifications/mark-all-read', { method: 'POST' }),
   deleteNotification: (id: number) =>
     request<{ deleted: boolean }>(`/api/notifications/${id}`, { method: 'DELETE' }),
 
-  // Payments
+  // Finance & Payments
   listPayments: () => request<Payment[]>('/api/payments'),
-  createPayment: (payload: Omit<Payment, 'id'>) =>
+  createPayment: (payload: {
+    studentId: number;
+    amount: number;
+    period: string;
+    method: string;
+    reference: string;
+    notes?: string;
+  }) =>
     request<Payment>('/api/payments', {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -216,11 +244,24 @@ export const api = {
   deletePayment: (id: number) =>
     request<{ deleted: boolean }>(`/api/payments/${id}`, { method: 'DELETE' }),
 
-  // Directory
+  // Directory & Audit Logs
   listStudents: () => request<Student[]>('/api/students'),
   listCompanies: () => request<Company[]>('/api/companies'),
+  createCompany: (payload: {
+    name: string;
+    industry: string;
+    address: string;
+    contact: string;
+    totalSlots: number;
+    description: string;
+  }) =>
+    request<Company>('/api/companies', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   listMentors: () => request<Mentor[]>('/api/mentors'),
   listSupervisors: () => request<CompanySupervisor[]>('/api/supervisors'),
   listDepartments: () => request<Department[]>('/api/departments'),
+  listUsers: () => request<SimpleUser[]>('/api/users'),
+  listActivityLogs: () => request<ActivityLog[]>('/api/activity-logs'),
 };
-

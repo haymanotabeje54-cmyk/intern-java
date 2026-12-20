@@ -1,0 +1,20 @@
+{
+  "name": "internconnect",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "presentation/frontend"
+  ],
+  "scripts": {
+    "dev": "npm run build:frontend && node server.js",
+    "build": "npm run build:frontend",
+    "build:frontend": "npm run build --workspace=presentation/frontend",
+    "start": "node server.js",
+    "lint": "node --check server.js && ./presentation/frontend/node_modules/.bin/tsc -p presentation/frontend/tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^5.1.0"
+  }
+}

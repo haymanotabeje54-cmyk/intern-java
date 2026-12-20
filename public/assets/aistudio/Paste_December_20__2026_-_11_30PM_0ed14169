@@ -1,0 +1,904 @@
+SOFTWARE REQUIREMENTS SPECIFICATION
+(SRS)
+AND
+MEMORANDUM OF AGREEMENT (MOA)
+Student Industrial Attachment and Work
+Placement Management System
+Document Version: 1.0
+Document Status: Initial Draft
+Prepared For: [Institution / University Name]
+Prepared By: [Development Team / Department]
+Date: November 2026Contents
+I
+Software Requirements Specification
+1
+1 Introduction
+1.1 Purpose . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1.2 Scope . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1.3 Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+1.4 Definitions and Abbreviations . . . . . . . . . . . . . . . . . . . . . . . .2
+2
+2
+3
+3
+2 Overall System Description
+2.1 Product Perspective . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2.2 System Actors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2.2.1 Student . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2.2.2 Department . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2.2.3 Company Supervisor . . . . . . . . . . . . . . . . . . . . . . . . .
+2.2.4 Mentor . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+2.2.5 Finance Department . . . . . . . . . . . . . . . . . . . . . . . . .4
+4
+4
+4
+5
+5
+6
+6
+3 Functional Requirements
+3.1 User Authentication and Authorization . . . . . . . . . . . . . . . . . . .
+3.2 Student Management . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+3.3 Department Management . . . . . . . . . . . . . . . . . . . . . . . . . .
+3.4 Company Supervisor and Attendance Management . . . . . . . . . . . .
+3.5 Mentor and Work Plan Management . . . . . . . . . . . . . . . . . . . .
+3.6 Finance and Payment Management . . . . . . . . . . . . . . . . . . . . .
+3.7 Notifications and Communication . . . . . . . . . . . . . . . . . . . . . .7
+7
+7
+7
+8
+9
+9
+9
+4 Non-Functional Requirements
+4.1 Security . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4.2 Performance . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4.3 Usability . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+4.4 Reliability . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .10
+10
+10
+10
+10
+iStudent Industrial Attachment Management System
+4.5
+4.6
+SRS and MOA
+Maintainability . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Availability . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .11
+11
+5 System Workflows
+5.1 Student Work Placement Workflow . . . . . . . . . . . . . . . . . . . . .
+5.2 Weekly Work Plan Workflow . . . . . . . . . . . . . . . . . . . . . . . . .
+5.3 Attendance Tracking Workflow . . . . . . . . . . . . . . . . . . . . . . .
+5.4 Payment Workflow . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .12
+12
+12
+12
+13
+6 Use Case Specifications
+6.1 UC-01: Apply for Work Opportunities . . . . . . . . . . . . . . . . . . .
+6.2 UC-02: Assign Student to Company . . . . . . . . . . . . . . . . . . . . .
+6.3 UC-03: Submit Weekly Work Plan . . . . . . . . . . . . . . . . . . . . .
+6.4 UC-04: Review Work Plan . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.5 UC-05: Record Attendance . . . . . . . . . . . . . . . . . . . . . . . . . .
+6.6 UC-06: Process Student Payment . . . . . . . . . . . . . . . . . . . . . .
+6.7 UC-07: Evaluate Student and Submit Company Feedback . . . . . . . .14
+14
+14
+15
+15
+15
+16
+16
+7 Proposed Database Entities18
+8 Business Rules19
+9 System Constraints and Assumptions20
+10 Acceptance Criteria21
+II22
+Memorandum of Agreement (MOA)
+11 Memorandum of Agreement for Student Industrial Attachment and
+Work Placement
+23
+11.1 Parties to the Agreement . . . . . . . . . . . . . . . . . . . . . . . . . . .
+23
+11.2 Purpose of the Agreement . . . . . . . . . . . . . . . . . . . . . . . . . .
+24
+11.3 Responsibilities of the Institution . . . . . . . . . . . . . . . . . . . . . .
+24
+11.4 Responsibilities of the Company . . . . . . . . . . . . . . . . . . . . . . .
+24
+11.5 Company Evaluation and Feedback . . . . . . . . . . . . . . . . . . . . .
+25
+11.6 Responsibilities of the Student . . . . . . . . . . . . . . . . . . . . . . . .
+25
+11.7 Responsibilities of the Mentor . . . . . . . . . . . . . . . . . . . . . . . .
+25
+11.8 Attendance and Working Hours . . . . . . . . . . . . . . . . . . . . . . .
+26
+11.9 Work Plan and Academic Monitoring . . . . . . . . . . . . . . . . . . . .
+26
+11.10Financial and Payment Arrangements . . . . . . . . . . . . . . . . . . . .
+27
+11.11Confidentiality . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+27
+iiStudent Industrial Attachment Management System
+SRS and MOA
+11.12Health, Safety, and Conduct . . . . . . . . . . . . . . . . . . . . . . . . .
+11.13Duration and Termination . . . . . . . . . . . . . . . . . . . . . . . . . .
+11.14Dispute Resolution . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+11.15Amendment of Agreement . . . . . . . . . . . . . . . . . . . . . . . . . .
+11.16Agreement and Acceptance . . . . . . . . . . . . . . . . . . . . . . . . . .
+III
+Future Requirements and Clarifications
+27
+28
+28
+28
+28
+30
+12 Future Requirements and Clarifications31
+13 Conclusion32
+iiiPart I
+Software Requirements Specification
+1Chapter 1
+Introduction
+1.1
+Purpose
+The purpose of this document is to define the functional and non-functional requirements
+of the Student Industrial Attachment and Work Placement Management System.
+The system is intended to automate and manage the process of student work place-
+ment, company assignment, weekly work plan submission, mentorship, attendance track-
+ing, result management, and student payment processing.
+This document serves as a reference for developers, stakeholders, system administra-
+tors, and other parties involved in the development and implementation of the system.
+1.2
+Scope
+The proposed system will provide a centralized platform that connects students, academic
+departments, company supervisors, mentors, and the finance department.
+The system will support the following major activities:
+• Student registration and work application.
+• Company access and work placement management.
+• Student assignment to companies.
+• Weekly work plan submission and approval.
+• Student attendance tracking.
+• Student performance and result management.
+• Student payment processing and transaction management.
+• Monitoring and reporting of student activities.
+2Student Industrial Attachment Management System
+1.3
+SRS and MOA
+Objectives
+The main objectives of the system are:
+1. To digitize and simplify the student work placement process.
+2. To improve communication between students, departments, companies, and mentors.
+3. To provide an organized weekly work plan submission and approval process.
+4. To implement a reliable student attendance tracking mechanism.
+5. To simplify student result management through company evaluation and feedback.
+6. To enforce attendance and punctuality requirements during the internship.
+7. To improve transparency and accountability in student payment processing.
+8. To maintain centralized and accessible records.
+1.4
+Definitions and Abbreviations
+TermDescription
+SRS
+MOA
+Student
+DepartmentSoftware Requirements Specification
+Memorandum of Agreement
+A person applying for or participating in work placement.
+Academic department responsible for student placement and
+results.
+Person responsible for supervising students at the assigned
+company.
+Person responsible for reviewing weekly work plans.
+Department responsible for processing student payments.
+Weekly activities and tasks submitted by a student.
+Record of a student’s presence or absence.
+Temporary practical work experience at an assigned com-
+pany.
+Company Supervisor
+Mentor
+Finance Department
+Work Plan
+Attendance
+Work Placement
+3Chapter 2
+Overall System Description
+2.1
+Product Perspective
+The system will be developed as a centralized application that provides different interfaces
+and permissions based on user roles.
+Each actor will access the functionalities relevant to their responsibilities.
+The system will maintain a shared database containing student information, company
+information, work plans, attendance records, company evaluations, results, and payment
+transactions.
+The internship program shall run for 16 weeks (approximately four months) and carry
+30 credit hours.
+2.2
+System Actors
+The system consists of five primary actors.
+2.2.1
+Student
+The student is the primary user who applies for available work opportunities and partic-
+ipates in the assigned work placement.
+Functional Responsibilities:
+• Apply for available work opportunities.
+• Access and search for available companies.
+• View application and placement status.
+• Upload and submit weekly work plans.
+• View mentor feedback and work plan approval status.
+• View attendance records.
+• Access submitted results when made available.
+4Student Industrial Attachment Management System
+SRS and MOA
+• View payment status and payment history.
+• Receive payments through the established payment process.
+2.2.2
+Department
+The department is responsible for managing student placement and academic results.
+Functional Responsibilities:
+• Access student information.
+• Receive students’ results.
+• Review available student and placement information.
+• Assign students to companies.
+• View student placement information.
+• Monitor student placement progress.
+2.2.3
+Company Supervisor
+The company supervisor is responsible for supervising students during their company
+placement and monitoring their attendance.
+Functional Responsibilities:
+• Access information about assigned students.
+• Monitor students during their placement.
+• Record and track student attendance.
+• View attendance history.
+• Monitor student participation and workplace activities.
+• Evaluate students using the approved company evaluation form.
+• Provide written feedback on each student’s performance, conduct, skills, and workplace
+participation.
+• Assess and report student punctuality and attendance.
+• Submit the completed company evaluation to the institution through the system.
+Note: The evaluation criteria, scoring scale, evaluation frequency, and approval pro-
+cess must be confirmed by the institution.
+5Student Industrial Attachment Management System
+2.2.4
+SRS and MOA
+Mentor
+The mentor is responsible for reviewing and evaluating students’ weekly work plans.
+Functional Responsibilities:
+• Access assigned students’ weekly work plans.
+• Review submitted work plans.
+• Accept submitted work plans.
+• Reject submitted work plans.
+• Provide feedback or comments when rejecting or reviewing a work plan.
+• View previously reviewed work plans.
+2.2.5
+Finance Department
+The finance department is responsible for managing student payment transactions.
+Functional Responsibilities:
+• Access student payment information.
+• Process and make payments to students.
+• Manage payment transactions.
+• Verify payment transactions.
+• Maintain student payment records.
+• View payment history and payment status.
+6Chapter 3
+Functional Requirements
+Functional requirements describe what the system must do.
+3.1
+User Authentication and Authorization
+FR-01: The system shall allow authorized users to log in using their credentials.
+FR-02: The system shall identify users based on their assigned roles.
+FR-03: The system shall restrict access to functionalities according to user permissions.
+FR-04: The system shall allow users to securely log out.
+FR-05: The system shall allow authorized users to manage their account information.
+3.2
+Student Management
+FR-06: The system shall allow students to access available work opportunities.
+FR-07: The system shall allow students to search and view available companies.
+FR-08: The system shall allow students to apply for available work opportunities.
+FR-09: The system shall maintain student application records.
+FR-10: The system shall allow students to view their application and placement status.
+FR-11: The system shall allow students to upload and submit weekly work plans.
+FR-12: The system shall allow students to view mentor feedback and work plan status.
+FR-13: The system shall allow students to view their attendance records.
+FR-14: The system shall allow students to view available payment information and
+transaction history.
+3.3
+Department Management
+FR-15: The system shall allow the department to access student information.
+7Student Industrial Attachment Management System
+SRS and MOA
+FR-16: The system shall allow the department to receive students’ results.
+FR-17: The system shall allow the department to assign students to companies.
+FR-18: The system shall maintain student-to-company assignment records.
+FR-19: The system shall allow the department to monitor student placement informa-
+tion.
+3.4
+Company Supervisor and Attendance Manage-
+ment
+FR-20: The system shall allow company supervisors to access their assigned students’
+information.
+FR-21: The system shall allow company supervisors to record student attendance.
+FR-22: The system shall maintain attendance records for each student.
+FR-23: The system shall allow supervisors to view attendance history.
+FR-24: The system shall allow authorized users to access attendance reports.
+FR-25: The system shall associate attendance records with the relevant student, com-
+pany, supervisor, and date.
+FR-44: The system shall provide an electronic company evaluation form for company
+supervisors.
+FR-45: The system shall allow company supervisors to evaluate students according to
+institution-approved evaluation criteria.
+FR-46: The system shall allow company supervisors to provide written feedback on
+student performance, conduct, skills, and workplace participation.
+FR-47: The system shall allow company supervisors to submit completed evaluation
+forms to the institution.
+FR-48: The system shall maintain submitted company evaluation forms and feedback
+as part of each student’s placement record.
+FR-49: The system shall calculate or display each student’s recorded absences during
+the internship period.
+FR-50: The system shall flag a student who reaches five recorded absences and apply
+the institutional failing rule, subject to the approved attendance policy.
+FR-51: The system shall record the internship duration as 16 weeks (approximately four
+months) and the academic load as 30 credit hours.
+8Student Industrial Attachment Management System
+3.5
+SRS and MOA
+Mentor and Work Plan Management
+FR-26: The system shall allow mentors to access assigned students’ weekly work plans.
+FR-27: The system shall allow mentors to review submitted work plans.
+FR-28: The system shall allow mentors to accept submitted work plans.
+FR-29: The system shall allow mentors to reject submitted work plans.
+FR-30: The system shall allow mentors to provide feedback on submitted work plans.
+FR-31: The system shall update the work plan status after mentor review.
+FR-32: The system shall maintain a history of submitted and reviewed work plans.
+3.6
+Finance and Payment Management
+FR-33: The system shall allow finance personnel to access student payment information.
+FR-34: The system shall allow finance personnel to process payments to students.
+FR-35: The system shall allow finance personnel to verify payment transactions.
+FR-36: The system shall maintain payment transaction records.
+FR-37: The system shall allow finance personnel to view payment history.
+FR-38: The system shall allow students to view their payment status.
+FR-39: The system shall prevent duplicate payment records for the same transaction.
+3.7
+Notifications and Communication
+FR-40: The system shall notify students when their applications are updated.
+FR-41: The system shall notify students when mentors accept or reject their work plans.
+FR-42: The system shall notify relevant users about important placement updates.
+FR-43: The system shall notify students when their payment status changes.
+9Chapter 4
+Non-Functional Requirements
+4.1
+Security
+• The system shall protect user credentials.
+• The system shall implement role-based access control.
+• The system shall prevent unauthorized access to confidential information.
+• The system shall protect financial and student records.
+• The system shall maintain records of important system activities.
+4.2
+Performance
+• The system should respond to normal user requests within an acceptable time.
+• The system should support multiple users accessing the application simultaneously.
+• The system should efficiently process student information and records.
+4.3
+Usability
+• The system shall provide a simple and user-friendly interface.
+• The system shall provide clear navigation for each user role.
+• The system shall display meaningful error and success messages.
+• The system should be accessible from commonly used devices.
+4.4
+Reliability
+• The system shall maintain accurate student, attendance, and payment records.
+• The system shall prevent unauthorized modification of important records.
+10Student Industrial Attachment Management System
+SRS and MOA
+• The system should provide database backup and recovery mechanisms.
+4.5
+Maintainability
+• The system should use a modular architecture.
+• The system should support future functionality improvements.
+• The system should be easy to maintain and update.
+4.6
+Availability
+• The system should be available to authorized users whenever required.
+• Scheduled maintenance should be communicated to users.
+11Chapter 5
+System Workflows
+5.1
+Student Work Placement Workflow
+1. The student logs into the system.
+2. The student searches for available companies and work opportunities.
+3. The student submits an application.
+4. The department reviews student information.
+5. The department assigns the student to a company.
+6. The student views the assigned company.
+7. The student begins the work placement.
+5.2
+Weekly Work Plan Workflow
+1. The student prepares a weekly work plan.
+2. The student uploads and submits the work plan.
+3. The mentor accesses the submitted work plan.
+4. The mentor reviews the submitted plan.
+5. The mentor accepts or rejects the plan.
+6. The student receives the review result.
+7. If rejected, the student can revise and resubmit the plan.
+5.3
+Attendance Tracking Workflow
+1. The student reports to the assigned company.
+2. The company supervisor records the student’s attendance.
+12Student Industrial Attachment Management System
+3. The system stores the attendance information.
+4. The supervisor can view attendance history.
+5. Authorized users can access attendance reports.
+5.4
+Payment Workflow
+1. The finance department accesses student payment information.
+2. Finance personnel initiate a payment transaction.
+3. The payment is processed through the approved payment method.
+4. Finance personnel verify the transaction.
+5. The system updates the payment status.
+6. The student receives the payment notification.
+7. The system maintains the payment record.
+13
+SRS and MOAChapter 6
+Use Case Specifications
+6.1
+UC-01: Apply for Work Opportunities
+Actor: Student
+Precondition: The student must be authenticated.
+Main Flow:
+1. Student opens available work opportunities.
+2. Student searches for a suitable company.
+3. Student selects an opportunity.
+4. Student submits an application.
+5. The system records the application.
+Postcondition: The application is stored and available for the relevant department
+to review.
+6.2
+UC-02: Assign Student to Company
+Actor: Department
+Precondition: Student and company information must be available.
+Main Flow:
+1. Department accesses student records.
+2. Department selects a student.
+3. Department selects an available company.
+4. Department confirms the assignment.
+5. The system stores the assignment.
+Postcondition: The student is associated with the assigned company.
+14Student Industrial Attachment Management System
+6.3
+SRS and MOA
+UC-03: Submit Weekly Work Plan
+Actor: Student
+Precondition: Student must have access to the work placement system.
+Main Flow:
+1. Student opens the weekly work plan section.
+2. Student uploads the work plan.
+3. Student submits the plan.
+4. The system stores the submission.
+5. The system makes it available to the assigned mentor.
+Postcondition: The work plan is submitted and awaiting review.
+6.4
+UC-04: Review Work Plan
+Actor: Mentor
+Precondition: A student must have submitted a work plan.
+Main Flow:
+1. Mentor opens submitted work plans.
+2. Mentor selects a work plan.
+3. Mentor reviews the content.
+4. Mentor accepts or rejects the plan.
+5. Mentor provides feedback when necessary.
+6. The system updates the work plan status.
+Postcondition: The work plan has an updated review status.
+6.5
+UC-05: Record Attendance
+Actor: Company Supervisor
+Precondition: The student must be assigned to the company.
+Main Flow:
+1. Supervisor logs into the system.
+2. Supervisor accesses assigned students.
+15Student Industrial Attachment Management System
+SRS and MOA
+3. Supervisor selects a student.
+4. Supervisor records the attendance status.
+5. The system saves the attendance record.
+Postcondition: The student’s attendance record is stored.
+6.6
+UC-06: Process Student Payment
+Actor: Finance Department
+Precondition: The student must have an identifiable payment record and meet the
+applicable payment requirements.
+Main Flow:
+1. Finance personnel access student payment information.
+2. Finance personnel initiate a payment.
+3. The transaction is processed.
+4. Finance personnel verify the transaction.
+5. The system updates the transaction status.
+6. The payment record is maintained.
+Postcondition: The payment transaction is recorded with its current status.
+6.7
+UC-07: Evaluate Student and Submit Company
+Feedback
+Actor: Company Supervisor
+Precondition: The student must be assigned to the company, and the supervisor
+must be authorized to evaluate the student.
+Main Flow:
+1. The supervisor logs into the system.
+2. The supervisor selects an assigned student.
+3. The supervisor opens the company evaluation form.
+4. The supervisor evaluates the student using the approved criteria.
+5. The supervisor provides written feedback.
+16Student Industrial Attachment Management System
+SRS and MOA
+6. The supervisor submits the completed evaluation.
+7. The system stores the evaluation and makes it available to authorized institutional
+users.
+Postcondition: The student’s company evaluation and feedback are stored in the
+student’s placement record.
+17Chapter 7
+Proposed Database Entities
+The following entities represent the initial database structure.
+EntityMain Attributes
+User
+Student
+Department
+Company
+Company Supervisor
+Company EvaluationUser ID, Name, Email, Password, Role
+Student ID, User ID, Department, Contact
+Department ID, Name
+Company ID, Name, Address, Contact
+Supervisor ID, User ID, Company ID
+Evaluation ID, Student ID, Supervisor ID, Evaluation
+Date, Scores, Feedback
+Mentor ID, User ID
+Application ID, Student ID, Company ID, Status, Date
+Placement ID, Student ID, Company ID, Assignment Date
+Plan ID, Student ID, Mentor ID, Week, File, Status
+Feedback ID, Plan ID, Mentor ID, Comments
+Attendance ID, Student ID, Supervisor ID, Date, Status
+Result ID, Student ID, Result Details, Submission Date
+Payment ID, Student ID, Amount, Date, Status, Refer-
+ence
+Notification ID, User ID, Message, Date, Status
+Mentor
+Application
+Placement
+Work Plan
+Feedback
+Attendance
+Result
+Payment
+Notification
+Note: This is a proposed initial data model. Additional fields and relationships will be
+determined during detailed system design.
+18Chapter 8
+Business Rules
+1. Every user must have an assigned system role.
+2. Students must apply through the system to access the work placement process.
+3. Student assignments must be managed by the department.
+4. Students must submit weekly work plans through the system.
+5. Only authorized mentors should review their assigned students’ work plans.
+6. Work plans must have an identifiable review status.
+7. Attendance records must be associated with the correct student and company.
+8. The internship program shall last 16 weeks (approximately four months) and carry 30
+credit hours.
+9. Company supervisors shall complete the institution-approved company evaluation
+form and provide feedback for assigned students.
+10. A student who records five absences during the internship shall receive an F, in accor-
+dance with the stated attendance rule; the institution must define how approved or
+excused absences are treated.
+11. Only authorized finance personnel should process and verify payments.
+12. Every payment transaction must have a unique transaction reference.
+13. Students should only access their own personal records and information.
+14. Important system activities should be recorded for accountability.
+19Chapter 9
+System Constraints and Assumptions
+• Users must have access to an internet connection.
+• Each user must have valid login credentials.
+• Students must be registered in the system before participating in the placement pro-
+cess.
+• Companies must be registered or approved before being used for student assignments.
+• Mentors must be assigned to the relevant students.
+• Payment methods and payment eligibility policies must be defined by the institution.
+• The internship program is 16 weeks (approximately four months) and is worth 30
+credit hours.
+• Under the stated attendance rule, five absences result in an F. The institution must
+clarify whether this applies to all absences or only unexcused absences.
+• Attendance policies, including working hours, punctuality requirements, and absence
+rules, must be determined by the institution and participating companies.
+• The system will follow the institution’s approved academic and administrative proce-
+dures.
+20Chapter 10
+Acceptance Criteria
+The system will be considered functionally acceptable when:
+1. Students can apply for available work opportunities.
+2. Students can search and access company information.
+3. Departments can assign students to companies.
+4. Students can submit weekly work plans.
+5. Mentors can accept or reject work plans.
+6. Company supervisors can record and track attendance.
+7. Company supervisors can complete and submit company evaluation forms with written
+feedback.
+8. The system can identify students who reach five absences and apply the specified
+failing rule.
+9. The system records the 16-week internship duration and 30-credit-hour academic load.
+10. Departments can receive students’ results.
+11. Finance personnel can process and verify payments.
+12. Students can view their payment status.
+13. The system enforces role-based access control.
+14. Important student, attendance, work plan, and payment records are maintained cor-
+rectly.
+21Part II
+Memorandum of Agreement (MOA)
+22Chapter 11
+Memorandum of Agreement for Student Industrial
+Attachment and Work Placement
+Agreement Title: Memorandum of Agreement for Student Industrial Attachment and
+Work Placement
+Effective Date: [Date]
+Agreement Reference Number: [Reference Number]
+11.1
+Parties to the Agreement
+This Memorandum of Agreement (MOA) is entered into between:
+Party A: Educational Institution
+Institution Name: [University / College Name]
+Address: [Institution Address]
+Represented By: [Authorized Representative]
+Hereinafter referred to as the “Institution.”
+Party B: Participating Company
+Company Name: [Company Name]
+Address: [Company Address]
+Represented By: [Company Representative]
+Hereinafter referred to as the “Company.”
+Party C: Student
+Student Name: [Full Name]
+Student ID: [Student ID]
+Department: [Department Name]
+Hereinafter referred to as the “Student.”
+23Student Industrial Attachment Management System
+SRS and MOA
+The parties agree to the following terms and conditions.
+11.2
+Purpose of the Agreement
+The purpose of this agreement is to establish a formal understanding between the ed-
+ucational institution, participating company, and student regarding student industrial
+attachment and practical work placement.
+The agreement aims to provide students with practical work experience while ensuring
+proper supervision, attendance monitoring, academic guidance, and accountability.
+11.3
+Responsibilities of the Institution
+The institution agrees to:
+1. Identify and assign eligible students to participating companies.
+2. Coordinate the student placement process.
+3. Assign academic mentors to students.
+4. Monitor students’ academic progress during placement.
+5. Receive and manage students’ results.
+6. Coordinate with companies regarding student placement activities.
+7. Facilitate the payment process through the responsible finance department, where
+applicable.
+8. Address academic and administrative issues related to student placement.
+11.4
+Responsibilities of the Company
+The company agrees to:
+1. Provide an appropriate working environment for assigned students.
+2. Assign a company supervisor to each student or group of students.
+3. Provide relevant practical work experience.
+4. Monitor student attendance and participation.
+5. Maintain accurate attendance records.
+6. Provide appropriate guidance and supervision.
+24Student Industrial Attachment Management System
+SRS and MOA
+7. Cooperate with the institution and academic mentors.
+8. Report significant student performance or attendance concerns to the relevant insti-
+tution.
+11.5
+Company Evaluation and Feedback
+The company supervisor shall evaluate each assigned student using the evaluation form
+approved by the institution. The evaluation shall address the criteria established by
+the institution, which may include practical skills, quality of work, professional conduct,
+communication, teamwork, responsibility, and punctuality.
+The company supervisor shall provide written feedback identifying the student’s
+strengths and areas requiring improvement and shall submit the completed evaluation
+to the institution within the required timeframe.
+The evaluation criteria, scoring scale, submission deadlines, and whether an interim
+evaluation is required shall be determined by the institution.
+11.6
+Responsibilities of the Student
+The student agrees to:
+1. Follow the rules and regulations of the assigned company.
+2. Attend the workplace according to the agreed schedule and observe the company’s
+punctuality requirements.
+3. Complete assigned work activities responsibly.
+4. Prepare and submit weekly work plans.
+5. Respond to mentor feedback and make necessary revisions.
+6. Maintain professional behavior and discipline.
+7. Respect company property and confidential information.
+8. Participate in required evaluations and assessments.
+9. Follow the institution’s academic requirements during the placement period.
+11.7
+Responsibilities of the Mentor
+The assigned mentor agrees to:
+1. Provide academic guidance to the student.
+25Student Industrial Attachment Management System
+SRS and MOA
+2. Review submitted weekly work plans.
+3. Accept or reject work plans based on applicable requirements.
+4. Provide constructive feedback.
+5. Monitor the student’s academic progress.
+6. Communicate relevant issues to the institution.
+11.8
+Attendance and Working Hours
+1. The student shall follow the working schedule agreed upon by the institution and
+company.
+2. The company supervisor shall be responsible for recording student attendance.
+3. Attendance records shall be maintained accurately.
+4. The student shall notify the company supervisor of any absence according to company
+procedures.
+5. Attendance disputes shall be communicated to the relevant parties for resolution.
+Agreed Working Schedule:
+• Working Days: [Specify Days]
+• Starting Time: [Specify Time]
+• Ending Time: [Specify Time]
+• Placement Duration: [Start Date – End Date]
+11.9
+Work Plan and Academic Monitoring
+1. Students shall submit weekly work plans through the designated system.
+2. Mentors shall review submitted work plans.
+3. Mentors shall accept or reject work plans and provide relevant feedback.
+4. Students shall revise rejected work plans when required.
+5. The institution shall use relevant academic records to monitor student progress.
+26Student Industrial Attachment Management System
+11.10
+SRS and MOA
+Financial and Payment Arrangements
+1. Student payments, where applicable, shall be managed by the institution’s finance
+department or another authorized party.
+2. Payments shall follow the approved financial policies and procedures.
+3. All payment transactions shall be properly documented.
+4. The finance department shall verify payment transactions.
+5. Payment amounts, schedules, eligibility requirements, and funding responsibilities
+shall be agreed upon separately or specified in an approved financial schedule attached
+to this agreement.
+Payment Details:
+• Payment Responsibility: [Institution / Company / Other]
+• Payment Amount: [Amount]
+• Payment Frequency: [Weekly / Monthly / Other]
+• Payment Method: [Bank Transfer / Other]
+• Payment Conditions: [Specify Conditions]
+11.11
+Confidentiality
+All parties agree to protect confidential information obtained during the placement pro-
+cess.
+The student shall not disclose company business information, internal documents,
+customer information, or other confidential materials without proper authorization.
+The institution and company shall also handle student information responsibly and
+restrict access to authorized individuals.
+11.12
+Health, Safety, and Conduct
+1. The company shall communicate relevant workplace safety requirements.
+2. Students shall follow established health and safety procedures.
+3. Students shall report workplace accidents or safety concerns to the company supervi-
+sor.
+4. All parties shall cooperate in addressing workplace-related concerns.
+27Student Industrial Attachment Management System
+11.13
+SRS and MOA
+Duration and Termination
+This agreement shall become effective on the date of signing and shall remain valid
+throughout the agreed placement period.
+The agreement may be terminated or modified:
+1. By mutual written agreement of the parties.
+2. If any party seriously violates the terms of this agreement.
+3. If circumstances prevent the continuation of the placement.
+4. In accordance with applicable institutional policies and laws.
+11.14
+Dispute Resolution
+Any disagreement arising from this agreement shall initially be addressed through com-
+munication and mutual consultation between the institution, company, and student.
+If the disagreement cannot be resolved through consultation, it shall be referred to
+the appropriate institutional or legal authority in accordance with applicable laws.
+11.15
+Amendment of Agreement
+Any modification to this agreement shall be made in writing and approved by the autho-
+rized representatives of the relevant parties.
+11.16
+Agreement and Acceptance
+By signing below, all parties confirm that they have read, understood, and agreed to the
+terms and responsibilities stated in this Memorandum of Agreement.
+For the Educational Institution
+Name:
+Position:
+Signature:
+Date:
+For the Participating Company
+Name:
+Position:
+Signature:
+28Student Industrial Attachment Management System
+Date:
+Student
+Name:
+Student ID:
+Signature:
+Date:
+Academic Mentor (Acknowledgment)
+Name:
+Signature:
+Date:
+Company Supervisor (Acknowledgment)
+Name:
+Signature:
+Date:
+29
+SRS and MOAPart III
+Future Requirements and
+Clarifications
+30Chapter 12
+Future Requirements and Clarifications
+The following issues should be discussed with stakeholders before finalizing the SRS and
+implementing the system.
+No.Area
+1Student Applica- Can students apply to multiple companies or only one?
+tion
+Company Assign- Does the department assign students manually or auto-
+ment
+matically?
+Attendance
+Will attendance be recorded manually, through QR
+codes, or through another method?
+Attendance
+Should the system calculate attendance percentages and
+working hours, and how should excused absences be
+treated under the five-absence failing rule?
+Company Supervi- What evaluation criteria, scoring scale, submission fre-
+sor
+quency, and feedback fields should the company evalua-
+tion form contain?
+Mentor
+Is each student assigned one mentor or multiple men-
+tors?
+Work Plans
+Are work plans submitted weekly on a fixed deadline?
+Finance
+Are students paid by the university, the company, or
+both?
+Finance
+Is payment based on attendance, performance, or a fixed
+amount?
+Results
+Who submits the final student results: the company su-
+pervisor, mentor, or both?
+Notifications
+Should the system send email, SMS, or in-app notifica-
+tions?
+Administration
+Will there be a separate system administrator responsi-
+ble for managing users and system settings?
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+Question to Be Clarified
+31Chapter 13
+Conclusion
+The proposed Student Industrial Attachment and Work Placement Management Sys-
+tem will provide an organized platform for managing student applications, company as-
+signments, weekly work plans, mentorship, attendance tracking, academic results, and
+financial transactions.
+The SRS establishes the initial technical and functional requirements, while the MOA
+defines the responsibilities and commitments of the institution, participating company,
+and student.
+Both documents will serve as foundational references for system design, development,
+testing, implementation, and future improvements.
+End of Document
+32

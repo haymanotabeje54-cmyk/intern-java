@@ -1,133 +1,174 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Check, RotateCcw, Trash2, RefreshCw, Plus, MessageSquare } from 'lucide-react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Check, FileText, MessageSquare, RotateCcw, Send, X } from 'lucide-react';
 import { api } from '../api';
-import type { Feedback, WorkPlan } from '../types';
+import type { AuthenticatedUser, Feedback, Student, WorkPlan } from '../types';
 import { StatusBadge } from './StatusBadge';
 
-export function WorkPlansView() {
+interface WorkPlansViewProps {
+  currentUser: AuthenticatedUser;
+  onDataChanged: () => void;
+}
+
+function normalizeRole(role?: string) {
+  const r = (role || '').toUpperCase();
+  return r === 'ADMIN' ? 'DEPARTMENT' : r;
+}
+
+const WEEK_OPTIONS = Array.from({ length: 16 }, (_, i) => i + 1);
+
+export function WorkPlansView({ currentUser, onDataChanged }: WorkPlansViewProps) {
+  const role = normalizeRole(currentUser.role);
+  const isStudent = role === 'STUDENT';
+  const isReviewer = role === 'MENTOR' || role === 'DEPARTMENT';
+  const isDepartment = role === 'DEPARTMENT';
+
   const [plans, setPlans] = useState<WorkPlan[]>([]);
-  const [selectedPlan, setSelectedPlan] = useState<WorkPlan | null>(null);
+  const [students, setStudents] = useState<Student[]>([]);
+  const [selectedPlanId, setSelectedPlanId] = useState<number | null>(null);
   const [feedbackList, setFeedbackList] = useState<Feedback[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const [studentId, setStudentId] = useState('');
-  const [mentorId, setMentorId] = useState('');
-  const [week, setWeek] = useState('');
+  // Submit form state (no raw Student/Mentor/Status IDs)
+  const [week, setWeek] = useState(4);
+  const [title, setTitle] = useState('');
   const [file, setFile] = useState('');
-  const [status, setStatus] = useState('SUBMITTED');
-  const [comment, setComment] = useState('');
+  const [summary, setSummary] = useState('');
+  const [deptStudentId, setDeptStudentId] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  async function loadPlans() {
+  // Mentor review comment state
+  const [reviewComment, setReviewComment] = useState('');
+
+  // Student revision/resubmit state
+  const [revTitle, setRevTitle] = useState('');
+  const [revFile, setRevFile] = useState('');
+  const [revSummary, setRevSummary] = useState('');
+
+  const loadPlans = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await api.listWorkPlans();
-      setPlans(data);
-      if (selectedPlan) {
-        const refreshed = data.find((p) => p.id === selectedPlan.id) ?? null;
-        setSelectedPlan(refreshed);
-        if (refreshed) {
-          const fb = await api.listFeedback(refreshed.id);
-          setFeedbackList(fb);
-        } else {
-          setFeedbackList([]);
-        }
+      const [planData, stuData] = await Promise.all([
+        api.listWorkPlans(),
+        isDepartment ? api.listStudents() : Promise.resolve([]),
+      ]);
+      setPlans(planData);
+      setStudents(stuData);
+      if (isDepartment && !deptStudentId && stuData.length > 0) {
+        setDeptStudentId(String(stuData[0].id));
+      }
+      if (planData.length > 0) {
+        setSelectedPlanId((prev) =>
+          prev && planData.some((p) => p.id === prev) ? prev : planData[0].id,
+        );
+      } else {
+        setSelectedPlanId(null);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load work plans.');
+      setError(err instanceof Error ? err.message : 'Unable to load work plans.');
     } finally {
       setLoading(false);
     }
-  }
+  }, [isDepartment, deptStudentId]);
 
   useEffect(() => {
-    loadPlans();
-  }, []);
+    void loadPlans();
+  }, [loadPlans]);
 
-  async function handleSelectPlan(plan: WorkPlan) {
-    setSelectedPlan(plan);
-    setError(null);
-    try {
-      const fb = await api.listFeedback(plan.id);
-      setFeedbackList(fb);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load feedback.');
+  const selectedPlan = plans.find((p) => p.id === selectedPlanId) || null;
+
+  useEffect(() => {
+    if (!selectedPlan) {
+      setFeedbackList([]);
+      return;
     }
-  }
+    setRevTitle(selectedPlan.title || `Week ${selectedPlan.week} Work Plan`);
+    setRevFile(selectedPlan.file || '');
+    setRevSummary(selectedPlan.summary || '');
+    setReviewComment('');
 
-  async function handleCreatePlan(e: FormEvent) {
+    api
+      .listFeedback(selectedPlan.id)
+      .then(setFeedbackList)
+      .catch(() => setFeedbackList([]));
+  }, [selectedPlan]);
+
+  async function handleSubmitPlan(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setNotice(null);
+    setSubmitting(true);
     try {
-      await api.createWorkPlan({
-        studentId: Number(studentId),
-        mentorId: Number(mentorId),
-        week: Number(week),
-        file: file.trim(),
-        status,
+      const created = await api.createWorkPlan({
+        week,
+        title: title.trim() || `Week ${week} Work Plan`,
+        file: file.trim() || `week-${week}-deliverable.pdf`,
+        summary: summary.trim() || 'Weekly internship objectives and deliverables.',
+        studentId: isDepartment && deptStudentId ? Number(deptStudentId) : undefined,
       });
-      setStudentId('');
-      setMentorId('');
-      setWeek('');
+      setNotice(`Week ${created.week} work plan submitted for mentor review.`);
+      setTitle('');
       setFile('');
+      setSummary('');
+      setSelectedPlanId(created.id);
       await loadPlans();
+      onDataChanged();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create work plan.');
+      setError(err instanceof Error ? err.message : 'Unable to submit work plan.');
+    } finally {
+      setSubmitting(false);
     }
   }
 
-  async function handleStatusChange(id: number, nextStatus: string) {
-    setError(null);
-    try {
-      await api.updateWorkPlanStatus(id, nextStatus);
-      await loadPlans();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update work plan.');
-    }
-  }
-
-  async function handleDeletePlan(id: number) {
-    setError(null);
-    try {
-      await api.deleteWorkPlan(id);
-      if (selectedPlan?.id === id) {
-        setSelectedPlan(null);
-        setFeedbackList([]);
-      }
-      await loadPlans();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete work plan.');
-    }
-  }
-
-  async function handleAddFeedback(e: FormEvent) {
-    e.preventDefault();
-    if (!selectedPlan || !comment.trim()) return;
-    setError(null);
-    try {
-      await api.createFeedback({
-        planId: selectedPlan.id,
-        mentorId: selectedPlan.mentorId,
-        comments: comment.trim(),
-      });
-      setComment('');
-      const fb = await api.listFeedback(selectedPlan.id);
-      setFeedbackList(fb);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add feedback.');
-    }
-  }
-
-  async function handleDeleteFeedback(id: number) {
+  async function handleReview(status: 'APPROVED' | 'REJECTED') {
     if (!selectedPlan) return;
     setError(null);
+    setNotice(null);
+    if (status === 'REJECTED' && !reviewComment.trim()) {
+      setError('Please enter feedback comments explaining what revisions are required before rejecting.');
+      return;
+    }
+    setSubmitting(true);
     try {
-      await api.deleteFeedback(id);
+      await api.reviewWorkPlan(selectedPlan.id, status, reviewComment.trim() || undefined);
+      setNotice(
+        status === 'APPROVED'
+          ? `Week ${selectedPlan.week} work plan accepted. Student notified.`
+          : `Revision requested on Week ${selectedPlan.week}. Feedback sent to student.`,
+      );
+      setReviewComment('');
+      await loadPlans();
+      onDataChanged();
       const fb = await api.listFeedback(selectedPlan.id);
       setFeedbackList(fb);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to delete feedback.');
+      setError(err instanceof Error ? err.message : 'Unable to save review decision.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleResubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!selectedPlan) return;
+    setError(null);
+    setNotice(null);
+    setSubmitting(true);
+    try {
+      await api.resubmitWorkPlan(selectedPlan.id, {
+        title: revTitle.trim(),
+        file: revFile.trim(),
+        summary: revSummary.trim(),
+      });
+      setNotice(`Week ${selectedPlan.week} revised and resubmitted to your mentor.`);
+      await loadPlans();
+      onDataChanged();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to resubmit work plan.');
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -135,240 +176,383 @@ export function WorkPlansView() {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <div className="page-header" style={{ marginBottom: 0 }}>
         <div>
-          <div className="page-eyebrow">Progress</div>
+          <div className="page-eyebrow">16-Week Attachment Deliverables</div>
           <h1 className="page-title">Work Plans & Feedback</h1>
           <p className="page-desc">
-            Track weekly student work plans, approve submissions, and record mentor feedback.
+            {isStudent
+              ? 'Submit weekly work plans for your assigned academic mentor and revise any plan that requires updates.'
+              : 'Inspect submitted weekly deliverables, approve completed plans, or reject with required revision feedback.'}
           </p>
         </div>
-        <button type="button" className="btn" onClick={loadPlans} disabled={loading}>
-          <RefreshCw size={15} />
-          <span>Refresh</span>
-        </button>
       </div>
+
+      {notice && (
+        <div className="alert alert-success">
+          <span>{notice}</span>
+          <button type="button" className="btn btn-sm" onClick={() => setNotice(null)}>
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="alert alert-error">
           <span>{error}</span>
+          <button type="button" className="btn btn-sm" onClick={() => setError(null)}>
+            Dismiss
+          </button>
         </div>
       )}
 
-      <div className="card" style={{ padding: 0 }}>
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Student ID</th>
-                <th>Mentor ID</th>
-                <th>Week</th>
-                <th>File Path</th>
-                <th>Status</th>
-                <th style={{ textAlign: 'right' }}>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {plans.length === 0 ? (
+      {(isStudent || isDepartment) && (
+        <section className="card">
+          <h2 className="section-title">Submit Weekly Work Plan</h2>
+          <form onSubmit={handleSubmitPlan} className="form-grid">
+            {isDepartment && (
+              <div className="field">
+                <label className="field-label" htmlFor="wp-student">
+                  Student
+                </label>
+                <select
+                  id="wp-student"
+                  className="select"
+                  value={deptStudentId}
+                  onChange={(e) => setDeptStudentId(e.target.value)}
+                  required
+                >
+                  {students.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.studentNumber})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="field">
+              <label className="field-label" htmlFor="wp-week">
+                Attachment Week
+              </label>
+              <select
+                id="wp-week"
+                className="select"
+                value={week}
+                onChange={(e) => setWeek(Number(e.target.value))}
+              >
+                {WEEK_OPTIONS.map((w) => (
+                  <option key={w} value={w}>
+                    Week {w} of 16
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label className="field-label" htmlFor="wp-title">
+                Deliverable Title
+              </label>
+              <input
+                id="wp-title"
+                type="text"
+                className="input"
+                placeholder="e.g. Database Schema & API Tests"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+              />
+            </div>
+            <div className="field">
+              <label className="field-label" htmlFor="wp-file">
+                File Name / Document Reference
+              </label>
+              <input
+                id="wp-file"
+                type="text"
+                className="input"
+                placeholder="e.g. week-4-report.pdf"
+                value={file}
+                onChange={(e) => setFile(e.target.value)}
+                required
+              />
+            </div>
+            <div className="field" style={{ gridColumn: '1 / -1' }}>
+              <label className="field-label" htmlFor="wp-summary">
+                Summary of Activities & Deliverables
+              </label>
+              <textarea
+                id="wp-summary"
+                className="input"
+                style={{ height: '4.75rem', padding: '0.65rem 0.875rem', resize: 'vertical' }}
+                placeholder="Outline completed tasks, technical milestones, and blockers..."
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                required
+              />
+            </div>
+            <div>
+              <button type="submit" className="btn btn-primary" disabled={submitting}>
+                <Send size={15} />
+                <span>{submitting ? 'Submitting...' : 'Submit for Mentor Review'}</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0, 1.45fr) minmax(0, 1fr)',
+          gap: '1rem',
+          alignItems: 'start',
+        }}
+      >
+        <section className="card" style={{ padding: 0 }}>
+          <div className="card-head" style={{ padding: '1.25rem 1.25rem 0' }}>
+            <h2 className="section-title">Work Plans ({plans.length})</h2>
+          </div>
+          <div className="table-wrap" style={{ marginTop: '0.75rem' }}>
+            <table className="data-table">
+              <thead>
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: 'var(--subtle)' }}>
-                    {loading ? 'Loading work plans...' : 'No work plans submitted yet.'}
-                  </td>
+                  <th>Week</th>
+                  <th>Title & File</th>
+                  <th>Student</th>
+                  <th>Status</th>
+                  <th>Notes</th>
                 </tr>
-              ) : (
-                plans.map((wp) => (
+              </thead>
+              <tbody>
+                {!loading && plans.length === 0 && (
+                  <tr>
+                    <td colSpan={5} style={{ color: 'var(--subtle)', textAlign: 'center', padding: '2rem' }}>
+                      No work plans submitted yet.
+                    </td>
+                  </tr>
+                )}
+                {plans.map((wp) => (
                   <tr
                     key={wp.id}
-                    className={selectedPlan?.id === wp.id ? 'selected' : ''}
-                    onClick={() => handleSelectPlan(wp)}
+                    className={wp.id === selectedPlanId ? 'selected' : ''}
                     style={{ cursor: 'pointer' }}
+                    onClick={() => setSelectedPlanId(wp.id)}
                   >
-                    <td className="tabular">#{wp.id}</td>
-                    <td className="tabular">{wp.studentId}</td>
-                    <td className="tabular">{wp.mentorId}</td>
-                    <td className="tabular">Week {wp.week}</td>
-                    <td>{wp.file}</td>
+                    <td className="tabular" style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
+                      Week {wp.week}
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 600, color: 'var(--ink)' }}>
+                        {wp.title || `Week ${wp.week} Plan`}
+                      </div>
+                      <div style={{ fontSize: '0.75rem', color: 'var(--subtle)' }}>
+                        {wp.file} · {wp.submittedDate || '—'}
+                      </div>
+                    </td>
+                    <td>
+                      <div>{wp.studentName}</div>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--subtle)' }}>
+                        Mentor: {wp.mentorName || 'Unassigned'}
+                      </div>
+                    </td>
                     <td>
                       <StatusBadge status={wp.status} />
                     </td>
-                    <td style={{ textAlign: 'right' }} onClick={(e) => e.stopPropagation()}>
-                      <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          onClick={() => handleStatusChange(wp.id, 'APPROVED')}
-                        >
-                          <Check size={14} />
-                          <span>Approve</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-sm"
-                          onClick={() => handleStatusChange(wp.id, 'REVISION_REQUIRED')}
-                        >
-                          <RotateCcw size={14} />
-                          <span>Revision</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-sm btn-danger"
-                          onClick={() => handleDeletePlan(wp.id)}
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </div>
+                    <td className="tabular" style={{ color: 'var(--subtle)' }}>
+                      {wp.feedbackCount ?? 0}
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-      {/* Mentor Feedback Panel */}
-      <div className="card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.875rem' }}>
-          <MessageSquare size={17} color="var(--accent-ink)" />
-          <h2 className="section-title" style={{ marginBottom: 0 }}>
-            {selectedPlan
-              ? `Mentor Feedback — Work Plan #${selectedPlan.id} (Week ${selectedPlan.week})`
-              : 'Mentor Feedback (click any work plan row above)'}
-          </h2>
-        </div>
-
-        {selectedPlan ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {feedbackList.length === 0 ? (
-              <p style={{ fontSize: '0.875rem', color: 'var(--subtle)' }}>
-                No feedback recorded for this work plan yet.
-              </p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-                {feedbackList.map((fb) => (
-                  <div
-                    key={fb.id}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '1rem',
-                      padding: '0.75rem 0.875rem',
-                      borderRadius: 'var(--radius-sm)',
-                      border: '1px solid var(--hairline)',
-                      background: 'var(--surface-subtle)',
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--subtle)' }}>
-                        Mentor #{fb.mentorId} · Feedback #{fb.id}
-                      </div>
-                      <div style={{ fontSize: '0.875rem', marginTop: '0.15rem' }}>{fb.comments}</div>
+        <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {!selectedPlan ? (
+            <p className="page-desc">Select a work plan row to inspect its summary and feedback.</p>
+          ) : (
+            <>
+              <div className="card-head" style={{ marginBottom: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0 }}>
+                  <div className="milestone-icon">
+                    <FileText size={16} />
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="milestone-title">
+                      Week {selectedPlan.week}: {selectedPlan.title}
                     </div>
+                    <div className="milestone-sub">
+                      {selectedPlan.studentName} · {selectedPlan.file}
+                    </div>
+                  </div>
+                </div>
+                <StatusBadge status={selectedPlan.status} />
+              </div>
+
+              <div
+                style={{
+                  padding: '0.85rem',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--surface-subtle)',
+                  border: '1px solid var(--hairline)',
+                  fontSize: '0.84rem',
+                  color: 'var(--muted)',
+                  lineHeight: 1.5,
+                }}
+              >
+                {selectedPlan.summary || 'No summary provided.'}
+              </div>
+
+              <div>
+                <h3
+                  style={{
+                    fontSize: '0.84rem',
+                    fontWeight: 600,
+                    color: 'var(--ink)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.4rem',
+                    marginBottom: '0.6rem',
+                  }}
+                >
+                  <MessageSquare size={14} />
+                  <span>Feedback History ({feedbackList.length})</span>
+                </h3>
+                {feedbackList.length === 0 ? (
+                  <p style={{ fontSize: '0.8rem', color: 'var(--subtle)' }}>
+                    No mentor feedback comments yet.
+                  </p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
+                    {feedbackList.map((fb) => (
+                      <div
+                        key={fb.id}
+                        style={{
+                          padding: '0.7rem 0.85rem',
+                          borderRadius: 'var(--radius-sm)',
+                          background: 'var(--surface-subtle)',
+                          border: '1px solid var(--hairline)',
+                        }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            fontSize: '0.74rem',
+                            color: 'var(--subtle)',
+                            marginBottom: '0.25rem',
+                          }}
+                        >
+                          <strong style={{ color: 'var(--ink-soft)' }}>
+                            {fb.mentorName || 'Academic Mentor'}
+                          </strong>
+                          <span className="tabular">{fb.createdAt || '—'}</span>
+                        </div>
+                        <p style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>{fb.comments}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {isReviewer && (
+                <div
+                  style={{
+                    borderTop: '1px solid var(--hairline)',
+                    paddingTop: '0.9rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.65rem',
+                  }}
+                >
+                  <div className="field">
+                    <label className="field-label" htmlFor="review-comment">
+                      Mentor Feedback (required when rejecting)
+                    </label>
+                    <textarea
+                      id="review-comment"
+                      className="input"
+                      style={{ height: '4.5rem', padding: '0.6rem 0.85rem', resize: 'vertical' }}
+                      placeholder="Add constructive feedback or requested revisions..."
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                    />
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
                     <button
                       type="button"
-                      className="btn btn-sm btn-danger"
-                      onClick={() => handleDeleteFeedback(fb.id)}
+                      className="btn btn-primary btn-sm"
+                      disabled={submitting}
+                      onClick={() => void handleReview('APPROVED')}
                     >
-                      <Trash2 size={14} />
+                      <Check size={14} />
+                      <span>Accept Work Plan</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-sm"
+                      disabled={submitting}
+                      onClick={() => void handleReview('REJECTED')}
+                    >
+                      <X size={14} />
+                      <span>Reject with Comment</span>
                     </button>
                   </div>
-                ))}
-              </div>
-            )}
+                </div>
+              )}
 
-            <form
-              onSubmit={handleAddFeedback}
-              style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}
-            >
-              <input
-                type="text"
-                className="input"
-                style={{ flex: '1 1 260px' }}
-                placeholder="Write mentor feedback comment..."
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                required
-              />
-              <button type="submit" className="btn btn-primary">
-                <Plus size={15} />
-                <span>Add Feedback</span>
-              </button>
-            </form>
-          </div>
-        ) : (
-          <p style={{ fontSize: '0.875rem', color: 'var(--subtle)' }}>
-            Select a row from the table above to view or add mentor feedback.
-          </p>
-        )}
-      </div>
-
-      {/* Create Work Plan */}
-      <div className="card">
-        <h2 className="section-title">New Work Plan</h2>
-        <form onSubmit={handleCreatePlan} className="form-grid">
-          <div className="field">
-            <label className="field-label">Student ID</label>
-            <input
-              type="number"
-              className="input"
-              placeholder="e.g. 1"
-              value={studentId}
-              onChange={(e) => setStudentId(e.target.value)}
-              required
-            />
-          </div>
-          <div className="field">
-            <label className="field-label">Mentor ID</label>
-            <input
-              type="number"
-              className="input"
-              placeholder="e.g. 1"
-              value={mentorId}
-              onChange={(e) => setMentorId(e.target.value)}
-              required
-            />
-          </div>
-          <div className="field">
-            <label className="field-label">Week</label>
-            <input
-              type="number"
-              className="input"
-              placeholder="e.g. 1"
-              value={week}
-              onChange={(e) => setWeek(e.target.value)}
-              required
-            />
-          </div>
-          <div className="field">
-            <label className="field-label">File Path</label>
-            <input
-              type="text"
-              className="input"
-              placeholder="/plans/week1.pdf"
-              value={file}
-              onChange={(e) => setFile(e.target.value)}
-              required
-            />
-          </div>
-          <div className="field">
-            <label className="field-label">Status</label>
-            <select
-              className="select"
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-            >
-              <option value="SUBMITTED">SUBMITTED</option>
-              <option value="APPROVED">APPROVED</option>
-              <option value="REVISION_REQUIRED">REVISION_REQUIRED</option>
-            </select>
-          </div>
-          <button type="submit" className="btn btn-primary">
-            <Plus size={15} />
-            <span>Submit Work Plan</span>
-          </button>
-        </form>
+              {isStudent && selectedPlan.status === 'REJECTED' && (
+                <form
+                  onSubmit={handleResubmit}
+                  style={{
+                    borderTop: '1px solid var(--hairline)',
+                    paddingTop: '0.9rem',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.65rem',
+                  }}
+                >
+                  <div style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--danger)' }}>
+                    Revision Required — Update & Resubmit
+                  </div>
+                  <div className="field">
+                    <label className="field-label">Updated Title</label>
+                    <input
+                      type="text"
+                      className="input"
+                      value={revTitle}
+                      onChange={(e) => setRevTitle(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="field">
+                    <label className="field-label">Updated File Name</label>
+                    <input
+                      type="text"
+                      className="input"
+                      value={revFile}
+                      onChange={(e) => setRevFile(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="field">
+                    <label className="field-label">Updated Summary</label>
+                    <textarea
+                      className="input"
+                      style={{ height: '4.5rem', padding: '0.6rem 0.85rem', resize: 'vertical' }}
+                      value={revSummary}
+                      onChange={(e) => setRevSummary(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <button type="submit" className="btn btn-primary btn-sm" disabled={submitting}>
+                    <RotateCcw size={14} />
+                    <span>{submitting ? 'Resubmitting...' : 'Resubmit Work Plan'}</span>
+                  </button>
+                </form>
+              )}
+            </>
+          )}
+        </section>
       </div>
     </div>
   );
 }
-
